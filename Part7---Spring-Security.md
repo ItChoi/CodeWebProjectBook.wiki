@@ -1,7 +1,7 @@
 # 코드로배우는 스프링 웹 프로젝트 (개정판) 시큐리티 적용 순서
 
 1. pom.xml에서 시큐리티 관련 디펜던시 추가
-
+> 1. > 
 <dependency>
 	<groupId>org.springframework.security</groupId>
 	<artifactId>spring-security-web</artifactId>
