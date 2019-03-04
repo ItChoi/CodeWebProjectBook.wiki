@@ -36,17 +36,18 @@
  * 생성 후 Namespaces 에서 security 항목 체크
    - XML을 이용하여 스프링 시큐리티 설정할 때에는 STS 5.0 버전에서 에러가 발생한다. (4.2버전까지는 허용)
      따라서 beans 속성 수정 필요! 
-     
+
+```     
      (as-is)   
-```
      xmlns:security="http://www.springframework.org/schema/security"
      xsi:schemaLocation="http://www.springframework.org/schema/security
      http://www.springframework.org/schema/security/spring-security-5.0.xsd
      http://www.springframework.org/schema/beans
      http://www.springframework.org/schema/beans/spring-beans.xsd"
 ```     
-     (to-be)
+
 ```xml
+     (to-be)
 <beans xmlns="http://www.springframework.org/schema/beans"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns:security="http://www.springframework.org/schema/security"
@@ -85,8 +86,36 @@
   </context-param>
 ```
  security-context.xml의 일부
- 
+ ```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:security="http://www.springframework.org/schema/security"
+	xsi:schemaLocation="http://www.springframework.org/schema/security 
+						http://www.springframework.org/schema/security/spring-security.xsd
+						http://www.springframework.org/schema/beans 
+						http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+	<security:http>
+		<security:form-login/>
+	</security:http>
+	
+	<security:authentication-manager>
+	
+	</security:authentication-manager>
+
+
+</beans>
+```
+스프링 시큐리티가 동작하기 위해서는 Authentication Manager라는 존재와 스프링 시큐리티의 시작지점이 필요하기 때문에 위와 같이 최소한의 설정을 지정하는 것이 필요하다.
+
+
+4. 시큐리티가 필요한 URI 설계
+ * /sample/all -> 로그인을 하지 않은 사용자도 접근 가능한 URI
+ * /sample/member -> 로그인 한 사용자들만이 접근할 수 있는 URI
+ * /sample/admin -> 로그인 한 사용자들 중에서 관리자 권한을 가진 사용자만이 접근할 수 있는 URI
+
+
      
      
-test wiki
 
