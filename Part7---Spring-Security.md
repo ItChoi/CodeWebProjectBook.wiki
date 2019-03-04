@@ -177,6 +177,38 @@ Admin 권한을 가진 사용자는 member와 admin 페이지 모두 접근이 �
 <security:access-denied-handler>는 org.springframework.security.web.access.AccessDeniedHandler 인터페이스의 구현체를 지정하거나 error-page를 지정할 수 있다. 위의 경우 /accessError 라는 URI로 접근 제한 시 보이는 화면을 처리한다.
 
 
+% AccessDeniedHandler 인터페이스를 구현하는 경우
+<security:access-denied-handler error-page="/accessError" />와 같이 error-page만을 제공하는 경우에는 사용자가 접근했던 URI 자체의 변화는 없다. 접근 제한이 된 경우 다양한 처리를 하고 싶다면 직접 AccessDeniedHandler 인터페이스를 구현하는 편이 좋다. 예를 들어 쿠키나 세션에 특정한 작업을 하거나 HttpServletResponse에 특정한 헤더 정보를 추가하는 등의 행위를 할 경우에는 직접 구현하는 방식이 더 권장된다.
+```java
+@Log4j
+public class CustomAccessDeniedHandler implements AccessDeniedHandler {
+	
+	@Override
+	public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException)
+			throws IOException, ServletException {
+		log.error("Access Denied Handler");
+		log.error("Redirect.....");
+		response.sendRedirect("/accessError");
+		
+	}
+}
+```
+위 클래스는 AccessDeniedHandler 인터페이스를 직접 구현한다. handle() 메소드를 통해 request 및 response를 파라미터로 사용하기 때문에 직접적으로 서블릿 API를 이용하는 처리가 가능하다.
+
+```xml
+<bean id="customAccessDenied" class="org.zerock.security.CustomAccessDeniedHandler"></bean>
+	
+	<security:http auto-config="true" use-expressions="true">
+		<security:intercept-url pattern="/sample/all" access="permitAll" />
+		<security:intercept-url pattern="/sample/member" access="hasRole('ROLE_MEMBER')" />	
+		<security:intercept-url pattern="/sample/admin" access="hasRole('ROLE_ADMIN')" />
+		
+		<security:form-login/>
+		
+		<!-- <security:access-denied-handler error-page="/accessError" /> -->
+		<security:access-denied-handler ref="customAccessDenied" />
+	</security:http>
+```
      
      
 
