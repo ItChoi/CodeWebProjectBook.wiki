@@ -127,9 +127,28 @@ AuthenticationProvider(인증 제공자): 실제 인증 작업을 진행한다. 
 pattern -> uri 패턴
 access -> 권한 체크(ROLE_MEMBER라는 권한이 있는 사용자만 접근 가능) // access의 속성값으로 사용되는 문자열은 1) 표현식 2)권한명을 의미하는 문자열을 이용할 수 있다. 만일 단순한 문자열만을 이용하고 싶은 경우 security:http 속성에 use-expressions="false"를 지정한다. 그러면 -> access="ROLE_MEMBER"로 사용 가능 (표현식을 사용하는 방식이 권장된다.)
 ```xml
-<security:intercept-url pattern="/sample/all" access="permitAll" />
-<security:intercept-url pattern="/sample/member" access="hasRole('ROLE_MEMBER')" />	
+<security:http>
+	<security:intercept-url pattern="/sample/all" access="permitAll" />
+	<security:intercept-url pattern="/sample/member" access="hasRole('ROLE_MEMBER')" />
+        <security:form-login/>
+</security:http>
+	
+<security:authentication-manager>
+	<security:authentication-provider>
+		<security:user-service>
+			<security:user name="member" password="{noop}member" authorities="ROLE_MEMBER"/>
+		</security:user-service>
+	</security:authentication-provider>
+</security:authentication-manager>
 ```
+이런 식으로 설정한다면 /sample/member에 접근했을 때 로그인 jsp를 생성하지 않더라도 스프링 시큐리티가 기본으로 제공하는 로그인 페이지가 나온다. 테스트 과정에서는 사용할 만하다.
+
+ 위와 같이 하고 로그인을 하면 예상과 달리 에러가 바랭한다. 왜냐하면 PasswordEncoder라는 존재가 없기 때문에 발생한다.
+스프링 시큐리티 5버전부터 반드시 PasswordEncoder라는 존재를 이용하도록 변경되었다. (스프링 4버전까지는 PasswordEncoder의 지정이 없어도 동작한다.) 
+ 임시 방편으로 스프링 시큐리티 5버전에는 포맷팅 처리를 지정해서 패스워드 인코딩 방식을 지정할 수 있다.(https://spring.io/blog/2017/11/01/spring-security-5-0-0-rc1-release#password-storage-format)
+만일 패스워드의 인코딩 처리없이 사용하고 싶다면 패스워드 앞에 {noop} 문자열을 추가 -> ex) password="{noop}member"
+
+
 
      
      
