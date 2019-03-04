@@ -148,6 +148,33 @@ access -> 권한 체크(ROLE_MEMBER라는 권한이 있는 사용자만 접근 �
  임시 방편으로 스프링 시큐리티 5버전에는 포맷팅 처리를 지정해서 패스워드 인코딩 방식을 지정할 수 있다.(https://spring.io/blog/2017/11/01/spring-security-5-0-0-rc1-release#password-storage-format)
 만일 패스워드의 인코딩 처리없이 사용하고 싶다면 패스워드 앞에 {noop} 문자열을 추가 -> ex) password="{noop}member"
 
+% 로그아웃 확인
+스프링 시큐리티 테스트시 매번 로그아웃하고 새로 로그인 해야 하는 상황이 자주 발생한다. 이에 대한 가장 확실한 방법은 브라우저에서 유지하고 있는 세션과 관련된 정보를 삭제하는 것이다. 개발자 도구에서 Application 탭에 JSESSIONID 쿠키를 강제로 삭제 처리 하면 된다.
+
+
+% 여러 권한을 가지는 사용자 설정
+Admin 권한을 가진 사용자는 member와 admin 페이지 모두 접근이 가능 해야 한다. 스프링 시큐리티에서는 접근 제한에 대해서 AccessDeniedHandler를 직접 구현하거나 특정한 URI를 지정할 수 있다.
+```xml
+        <security:http auto-config="true" use-expressions="true">
+		<security:intercept-url pattern="/sample/all" access="permitAll" />
+		<security:intercept-url pattern="/sample/member" access="hasRole('ROLE_MEMBER')" />	
+		<security:intercept-url pattern="/sample/admin" access="hasRole('ROLE_ADMIN')" />
+		
+		<security:form-login/>
+		
+		<security:access-denied-handler error-page="/accessError" />
+	</security:http>
+	
+	<security:authentication-manager>
+		<security:authentication-provider>
+			<security:user-service>
+				<security:user name="member" password="{noop}member" authorities="ROLE_MEMBER"/>
+				<security:user name="admin" password="{noop}admin" authorities="ROLE_ADMIN"/>
+			</security:user-service>
+		</security:authentication-provider>
+	</security:authentication-manager>
+```
+<security:access-denied-handler>는 org.springframework.security.web.access.AccessDeniedHandler 인터페이스의 구현체를 지정하거나 error-page를 지정할 수 있다. 위의 경우 /accessError 라는 URI로 접근 제한 시 보이는 화면을 처리한다.
 
 
      
