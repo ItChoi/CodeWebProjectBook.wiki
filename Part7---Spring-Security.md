@@ -238,6 +238,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 ```
 
 실제 로그인의 처리 작업은 /login을 통해서 이루어지는데 반드시 post 방식으로 데이터를 전송해야 한다. (/login은 스프링 시큐리티에서 제공) 그리고 입력 id의 name은 username, password는 password로 설정해야 한다. (xml에서 입력 name을 바꿀 수 있지만 디폴트 값이다.)
-
+ 만일 사용자가 패스워드를 잘못 입력하는 경우 자동으로 다시 로그인 페이지로 이동하게 된다.
+ 또한 csrf value 값은 임의의 값이 지정된다.
      
 
