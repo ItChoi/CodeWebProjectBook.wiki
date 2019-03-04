@@ -109,12 +109,27 @@
 ```
 스프링 시큐리티가 동작하기 위해서는 Authentication Manager라는 존재와 스프링 시큐리티의 시작지점이 필요하기 때문에 위와 같이 최소한의 설정을 지정하는 것이 필요하다.
 
+Authentication Manager: 스프링 시큐리티에서 가장 중요한 역할을 하는 존재! -> 다양한 방식의 인증을 담당하고 처리하도록 설계되어 있다.
+ProviderManager: 인증에 대한 처리를 AuthenticationProvider라는 타입의 객체를 이용해서 처리를 위임한다.
+AuthenticationProvider(인증 제공자): 실제 인증 작업을 진행한다. 이때 인증된 정보에는 권한에 대한 정보를 같이 전달하게 되는데 이 처리는 UserDetailsService라는 존재와 관련 있다. UserDetailsService 인터페이스의 구현체는 실제로 사용자의 정보와 사용자가 가진 권한의 정보를 처리해서 반환하게 된다.
+
+ 개발자가 스프링 시큐리티를 커스터마이징 하는 방식은 크게 1) AuthenticationProvider를 직접 구현하는 방식과 2) 실제 처리를 담당하는 UserDetailsService를 구현하는 방식으로 나누어진다. 대부분의 경우 UserDetailsService를 구현하는 형태를 사용하는 것만으로도 충분하지만, 새로운 프로토콜이나 인증 구현 방식을 직접 구현하는 경우에는 AuthenticationProvider 인터페이스를 직접 구현해서 사용한다.
+
+
 
 4. 시큐리티가 필요한 URI 설계
  * /sample/all -> 로그인을 하지 않은 사용자도 접근 가능한 URI
  * /sample/member -> 로그인 한 사용자들만이 접근할 수 있는 URI
  * /sample/admin -> 로그인 한 사용자들 중에서 관리자 권한을 가진 사용자만이 접근할 수 있는 URI
 
+
+5. security-context.xml 접근 제한 설정
+pattern -> uri 패턴
+access -> 권한 체크(ROLE_MEMBER라는 권한이 있는 사용자만 접근 가능) // access의 속성값으로 사용되는 문자열은 1) 표현식 2)권한명을 의미하는 문자열을 이용할 수 있다. 만일 단순한 문자열만을 이용하고 싶은 경우 security:http 속성에 use-expressions="false"를 지정한다. 그러면 -> access="ROLE_MEMBER"로 사용 가능 (표현식을 사용하는 방식이 권장된다.)
+```xml
+<security:intercept-url pattern="/sample/all" access="permitAll" />
+<security:intercept-url pattern="/sample/member" access="hasRole('ROLE_MEMBER')" />	
+```
 
      
      
