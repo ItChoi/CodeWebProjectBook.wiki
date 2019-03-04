@@ -210,5 +210,34 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 	</security:http>
 ```
      
+
+
+6. 커스텀 로그인 페이지
+스프링 시큐리티에서 기본적으로 로그인 페이지를 제공하지만, 사용 안한다.
+```xml
+<security:form-login login-page="/customLogin" />
+```
+
+```jsp
+        <h1>Custom Login Page</h1>
+	<h2><c:out value="${error }" /></h2>
+	<h2><c:out value="${logout }" /></h2>
+	
+	<form action="/login" method="post">
+		<div>
+			<input type="text" name="username" value="admin">
+		</div>
+		<div>
+			<input type="password" name="password" value="admin">
+		</div>
+		<div>
+			<input type="submit">
+		</div>
+		<input type="hidden" name="${_csrf.parameterName }" value="${_csrf.token }" />
+	</form>
+```
+
+실제 로그인의 처리 작업은 /login을 통해서 이루어지는데 반드시 post 방식으로 데이터를 전송해야 한다. (/login은 스프링 시큐리티에서 제공) 그리고 입력 id의 name은 username, password는 password로 설정해야 한다. (xml에서 입력 name을 바꿀 수 있지만 디폴트 값이다.)
+
      
 
