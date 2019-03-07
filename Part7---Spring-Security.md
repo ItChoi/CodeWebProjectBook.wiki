@@ -270,3 +270,75 @@ ex) ```xml <security:csrf disabled="ture" /> ```
 
 
 
+7. 로그인 성공과 AuthenticationSuccessHandler
+로그인 성공 이후 특정 동작을 하도록 제어하고 싶은 경우 위 인터페이스를 구현해서 설정할 수 있다.
+
+```java
+@Log4j
+public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
+	
+	@Override
+	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication auth)
+			throws IOException, ServletException {
+	
+		log.warn("Login Success");
+
+		List<String> roleNames = new ArrayList<>();
+		
+		auth.getAuthorities().forEach(authority -> {
+			roleNames.add(authority.getAuthority());
+		});
+		
+		log.warn("ROLE NAMES: " + roleNames);
+		
+		if (roleNames.contains("ROLE_ADMIN")) {
+			response.sendRedirect("/sample/admin");
+			return;
+		}
+		
+		if (roleNames.contains("ROLE_MEMBER")) {
+			response.sendRedirect("/sample/member");
+			return;
+		}
+		
+		response.sendRedirect("/");
+	}
+
+}
+```
+로그인 한 사용자에게 부여된 권한 Authentication 객체를 이용해서 사용자가 가진 모든 권한을 문자열로 체크한다.
+그리고 security-context.xml에서는 작성된 클래스를 빈으로 등록하고 로그인 성공 후 처리를 담당하는 핸들러로 지정한다.
+```xml
+<bean id="customAccessDenied" class="org.zerock.security.CustomAccessDeniedHandler"></bean>
+	<bean id="customLoginSuccess" class="org.zerock.security.CustomLoginSuccessHandler"></bean>
+	
+	
+	<security:http auto-config="true" use-expressions="true">
+		<security:intercept-url pattern="/sample/all" access="permitAll" />
+		<security:intercept-url pattern="/sample/member" access="hasRole('ROLE_MEMBER')" />	
+		<security:intercept-url pattern="/sample/admin" access="hasRole('ROLE_ADMIN')" />
+		
+		<!-- <security:access-denied-handler error-page="/accessError" /> -->
+		<security:access-denied-handler ref="customAccessDenied" />
+		
+		<!-- <security:form-login/> -->
+		<!-- <security:csrf disabled="true" /> -->
+		<security:form-login login-page="/customLogin" authentication-success-handler-ref="customLoginSuccess" />
+		
+	</security:http>
+```
+
+
+
+
+8. 로그아웃 처리와 LogoutSuccessHandler
+로그아웃 처리 후 직접 로직을 처리할 수 있는 핸들러를 등록할 수 있다.
+security-context.xml 일부
+```xml
+<security:logout logout-url="/customLogout" invalidate-session="true" />
+```
+로그아웃 역시 post 방식으로 처리되기 때문에 CSRF 토큰값을 같이 지정한다.
+
+
+
+
